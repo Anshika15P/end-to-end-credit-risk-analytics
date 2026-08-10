@@ -1,64 +1,149 @@
-Credit Risk Scoring System (Explainable Logistic Regression)
-Overview
-This project implements an explainable credit risk scoring system using the UCI Credit Card Default dataset. Instead of building a black-box default prediction model, the focus is on risk ranking, interpretability, and business usability, which are critical in real-world credit decisioning. The system estimates the probability of default (PD) using Logistic Regression, converts it into a risk score (0–100), and segments customers into actionable risk buckets.
-
-Dataset
-Source: UCI Credit Card Default Dataset
-Records: ~30,000 customers
-Target: default (whether the customer defaulted next month)
-Key Inputs:
-6 months of billing history
-6 months of payment amounts
-6 months of repayment delay status
-The dataset represents a realistic but limited behavioral snapshot, which naturally constrains achievable model performance.
-
-Feature Engineering (Behavior-Focused)
-Rather than using raw monthly values, the model relies on behavioral aggregates and trends, including:
-Credit utilization level and trend (recent vs long-term usage)
-Payment consistency (missed payment frequency, payment-to-bill ratio)
-Delinquency severity (average and maximum payment delay)
-Spending volatility
-Recent behavioral deterioration
-NaN values arising from zero-usage customers (for example, 0/0 ratios) are handled explicitly and treated as low-risk behavior, not missing data.
-
-Model Choice
-Algorithm: Logistic Regression
-Why Logistic Regression?
-Interpretable coefficients
-Regulatory-friendly and audit-ready
-Stable ranking behavior
-Suitable for scorecard-style systems
-Advanced or black-box models were intentionally avoided to preserve transparency and explainability.
-
-Evaluation Metric
-Primary Metric: ROC-AUC
-The model achieves an AUC of ~0.67, meaning it correctly ranks a randomly chosen defaulter higher than a non-defaulter about 67% of the time.
-Accuracy is not used because:
-The dataset is imbalanced
-Credit decisions depend on ranking risk, not a single cutoff
-False negatives (missing defaulters) are more costly than false positives
-
-Risk Scoring & Segmentation
-Risk Score: (1 − PD) × 100
-Segments:
-High Risk: score < 40
-Medium Risk: score 40–70
-Low Risk: score > 70
-Validation shows strong separation in the highest-risk segment, where default rates exceed 45%, making the model operationally useful for rejection rules and early-warning strategies. Separation among lower-risk segments is weaker, which is expected given the limited depth of available data.
-
-Business Interpretation
-High Risk: Reject applications or route to collections / restructuring
-Medium Risk: Monitor closely, restrict credit growth
-Low Risk: Eligible for credit limit increases or cross-sell
-The model is best suited as a baseline credit scorecard, not a final decision engine.
-
-Limitations & Future Improvements
-Limited to six months of coarse behavioral data
-No income, tenure, or transaction-level features
-Performance can be improved using:
-WOE binning and scorecard formulation
-Richer behavioral or transactional data
-Policy-based cutoff optimization using expected loss
-
-Key Takeaway
-This project demonstrates how to build a realistic, explainable credit risk scoring system that prioritizes interpretability and business relevance over raw predictive metrics. The emphasis is on how credit models are evaluated and used in practice, not just how they are trained.
+# Home Credit Default Risk Analytics 
+ 
+## Project Overview 
+ 
+This project analyzes customer loan application data from the Home Credit Default Risk dataset to identify borrowers with a high probability of default. The objective is to support data-driven lending decisions through exploratory analysis, feature engineering, predictive modeling, and risk segmentation. 
+ 
+--- 
+ 
+## Model Performance 
+ 
+### ROC Curve Comparison 
+ 
+![ROC Curve Comparison](images/roc_curve_comparison.png) 
+ 
+Comparison of classification models using ROC-AUC. XGBoost achieved the highest ROC-AUC score of **0.7667**, indicating better discrimination between default and non-default customers. 
+ 
+### Precision-Recall Curve Comparison 
+ 
+![Precision Recall Curve](images/precision_recall_curve.png) 
+ 
+Since the dataset is highly imbalanced, Precision-Recall analysis provides a more meaningful evaluation of model performance. XGBoost achieved the highest Average Precision score (**0.256**) among the evaluated models. 
+ 
+### XGBoost Feature Importance 
+ 
+![Feature Importance](images/xgboost_feature_importance.png) 
+ 
+Feature importance analysis highlights the variables that contributed most to default prediction. External credit score features, income-related variables, and engineered financial ratios emerged as key predictors. 
+ 
+--- 
+ 
+## Dataset 
+ 
+* 307,511 customer records 
+* 210 features after preprocessing 
+* No missing values 
+* No duplicate records 
+ 
+--- 
+ 
+## Feature Engineering 
+ 
+Created business-focused features such as: 
+ 
+* AGE 
+* AGE_GROUP 
+* YEARS_EMPLOYED 
+* EMPLOYMENT_TO_AGE_RATIO 
+* CREDIT_INCOME_RATIO 
+* ANNUITY_INCOME_RATIO 
+* CREDIT_ANNUITY_RATIO 
+* INCOME_PER_FAMILY_MEMBER 
+* INCOME_PER_CHILD 
+* CHILDREN_RATIO 
+* EXT_SOURCE_MEAN 
+* EXT_SOURCE_STD 
+* EXT_SOURCE_MIN 
+* YEARS_REGISTRATION 
+* YEARS_ID_PUBLISH 
+* GOODS_CREDIT_RATIO 
+* CONTACT_COUNT 
+* OWNS_CAR 
+* OWNS_REALTY 
+ 
+--- 
+ 
+## Model Comparison 
+ 
+| Model               | Accuracy | Precision | Recall | F1 Score | ROC-AUC | 
+| ------------------- | -------- | --------- | ------ | -------- | ------- | 
+| Dummy Classifier    | 0.9193   | -         | -      | -        | 0.5000  | 
+| Logistic Regression | 0.6885   | 0.1614    | 0.6814 | 0.2610   | 0.7503  | 
+| Random Forest       | 0.9194   | 0.5849    | 0.0062 | 0.0124   | 0.7324  | 
+| XGBoost             | 0.7199   | 0.1765    | 0.6737 | 0.2797   | 0.7667  | 
+ 
+--- 
+ 
+## Risk Segmentation 
+ 
+Customers were categorized into: 
+ 
+* Low Risk 
+* Medium Risk 
+* High Risk 
+ 
+This segmentation supports more informed lending decisions and prioritization of high-risk applicants. 
+ 
+--- 
+ 
+## Power BI Dashboard 
+ 
+![Credit Risk Dashboard](images/dashboard.png) 
+ 
+The dashboard translates model output into a lending decision. The approval threshold is exposed as an interactive control, showing how approval rate, realised default rate among approved applicants, and defaults missed shift as the cutoff moves. 
+ 
+Risk segmentation is validated against actual outcomes: high-risk applicants default at roughly 12x the rate of low-risk applicants (17.6% vs 1.4%). 
+ 
+Built on test-set predictions only (n = 61,503) to avoid inflated performance from scoring training data. 
+ 
+--- 
+ 
+## Technologies Used 
+ 
+* Python 
+* Pandas 
+* NumPy 
+* Matplotlib 
+* Seaborn 
+* Scikit-Learn 
+* XGBoost 
+* Jupyter Notebook 
+* Power BI 
+ 
+--- 
+ 
+## Repository Structure 
+ 
+home-credit-default-risk-analytics/ 
+ 
+├── data/ 
+ 
+├── notebooks/ 
+ 
+├── images/ 
+ 
+├── Credit risk decision support.pbix 
+ 
+├── README.md 
+ 
+├── requirements.txt 
+ 
+└── .gitignore 
+ 
+--- 
+ 
+## Key Business Insights 
+ 
+* Customers with high credit-to-income ratios exhibited elevated default risk. 
+* External credit score features were among the strongest predictors of repayment behavior. 
+* Feature engineering significantly improved risk characterization. 
+* XGBoost delivered the strongest overall predictive performance. 
+* Risk segmentation enables targeted review of potentially risky applicants. 
+ 
+--- 
+ 
+## Future Enhancements 
+ 
+* Executive Risk Monitoring Dashboard 
+* Automated Credit Risk Reporting 
+* Enhanced Customer Segmentation
